@@ -20,7 +20,11 @@ function isValidSave(data) {
       && list.every(s => s && isText(s.id) && isText(s.name) && typeof s.done === "boolean"))
     && Array.isArray(data.events)
     && data.events.every(e => e && isText(e.id) && isText(e.branch) && isText(e.time)
-      && isText(e.label) && Number.isFinite(e.xp));
+      && isText(e.label) && Number.isFinite(e.xp))
+    // ветки есть только в новых файлах
+    && (data.branches === undefined || (Array.isArray(data.branches)
+      && data.branches.every(b => b && /^[a-z0-9]+$/i.test(b.id) && isText(b.title)
+        && /^#[0-9a-f]{6}$/i.test(b.color))));
 }
 
 // Заменяем прогресс содержимым файла

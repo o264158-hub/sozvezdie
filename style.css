@@ -8,8 +8,38 @@ html, body {
   background: radial-gradient(circle at 50% 50%, #17204a 0%, #090d22 45%, #03040c 100%);
 }
 
+/* ===== Туманности: большие мягкие цветные пятна, медленно плывут ===== */
+.nebula {
+  position: fixed;
+  width: 80vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.nebula.one   { left: -30vmax; top: -20vmax; background: radial-gradient(closest-side, rgba(123, 77, 255, 0.28), transparent); }
+.nebula.two   { right: -35vmax; bottom: -25vmax; background: radial-gradient(closest-side, rgba(0, 190, 255, 0.2), transparent); animation-delay: -15s; }
+.nebula.three { left: 25vw; bottom: -35vmax; background: radial-gradient(closest-side, rgba(255, 70, 170, 0.16), transparent); animation-delay: -28s; }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.15); } }
+
+/* ===== Падающая звезда ===== */
+.shooting {
+  position: fixed;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  pointer-events: none;
+  animation: shoot 1.2s ease-out forwards;
+}
+@keyframes shoot {
+  0%   { opacity: 0; transform: rotate(28deg) translateX(0); }
+  20%  { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(28deg) translateX(320px); }
+}
+
 /* ===== Холст на весь экран ===== */
 #sky {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -19,56 +49,49 @@ html, body {
 }
 #sky.dragging { cursor: grabbing; }
 
-/* ===== Фоновые звёздочки мерцают ===== */
-.dust { fill: #cfd8ff; animation: twinkle 5s ease-in-out infinite; }
+/* ===== Фоновые звёздочки ===== */
+.dust { fill: #cfd8ff; opacity: 0.35; }
+.dust.blink { animation: twinkle 5s ease-in-out infinite; }
 @keyframes twinkle {
   0%, 100% { opacity: 0.15; }
-  50%      { opacity: 0.7; }
+  50%      { opacity: 0.9; }
 }
 
 /* ===== Ветки и звёзды (цвет ветки приходит из переменной --color) ===== */
-.branch-line {
-  fill: none;
-  stroke: var(--color);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.45;
-  filter: drop-shadow(0 0 6px var(--color));   /* свечение */
-}
-.lit-line {                      /* созвездие из открытых навыков */
-  fill: none;
-  stroke: var(--color);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 10px var(--color));
-}
 .branch { cursor: pointer; }
+.branch-line, .lit-line, .lit-glow {
+  fill: none;
+  stroke: var(--color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.branch-line { stroke-width: 2.5; opacity: 0.4; }
+.lit-glow { stroke-width: 18; opacity: 0.22; }
+.lit-line { stroke-width: 5; }
 .hit { fill: transparent; }
-.skill .dot { fill: #0b1028; stroke: var(--color); stroke-width: 2; }
+.skill .dot { fill: #0b1028; stroke: var(--color); stroke-width: 2; transition: stroke-width 0.2s; }
+.skill:hover .dot { stroke-width: 5; }
 .skill.locked .dot { opacity: 0.55; }
-.skill.next .dot { stroke-width: 4; filter: drop-shadow(0 0 8px var(--color)); }
-.skill.done .dot { fill: var(--color); filter: drop-shadow(0 0 12px var(--color)); }
+.skill.next .dot { stroke-width: 4; }
+.skill.next .halo { animation: pulse 2.2s ease-in-out infinite; }
+.skill.done .dot { fill: var(--color); }
 .check { fill: none; stroke: #05071a; stroke-width: 3; stroke-linecap: round; }
 .skill-label {
-  display: none;                 /* показываются только вблизи (класс near) */
   fill: #dfe4ff;
   font-size: 15px;
   paint-order: stroke;
   stroke: #05071a;
   stroke-width: 4px;
+  opacity: 0;                    /* плавно появляются вблизи (класс near) */
+  pointer-events: none;
+  transition: opacity 0.3s;
 }
-#sky.near .skill-label { display: block; }
-.skill.locked .skill-label { opacity: 0.6; }
-.branch-level { fill: var(--color); font-size: 22px; text-anchor: middle; }
-.branch-star {                   /* большая звезда на конце ветки */
-  fill: var(--color);
-  filter: drop-shadow(0 0 14px var(--color));
-}
+#sky.near .skill-label { opacity: 1; pointer-events: auto; }
+#sky.near .skill.locked .skill-label { opacity: 0.6; }
+.branch-star { fill: var(--color); stroke: #fff; stroke-width: 2; stroke-opacity: 0.6; }
 .branch-label {
   fill: #eef1ff;
-  font-size: 30px;
+  font-size: var(--branch-font, 30px);
   font-weight: 600;
   text-anchor: middle;
   /* тёмная обводка, чтобы буквы читались поверх линий */
@@ -76,14 +99,15 @@ html, body {
   stroke: #05071a;
   stroke-width: 6px;
 }
+.branch-level { fill: var(--color); font-size: 0.72em; font-weight: 400; }
 
 /* ===== Центральная звезда — это ты ===== */
 .me-glow { animation: pulse 4s ease-in-out infinite; }
 @keyframes pulse {
-  0%, 100% { opacity: 0.6; }
+  0%, 100% { opacity: 0.45; }
   50%      { opacity: 1; }
 }
-.me-star { fill: #fff3c4; filter: drop-shadow(0 0 24px #ffd966); }
+.me-star { fill: #fff3c4; stroke: #fff; stroke-width: 3; }
 .me-label {
   fill: #fff3c4;
   font-size: 36px;
@@ -94,28 +118,53 @@ html, body {
   stroke-width: 7px;
 }
 
+/* ===== Счётчик персонажа ===== */
+#hud {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  width: 170px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  border: 1px solid #3b4680;
+  border-radius: 14px;
+  background: rgba(16, 22, 52, 0.85);
+  color: #eef1ff;
+  font: inherit;
+  cursor: pointer;
+}
+#hud:hover { border-color: #ffd966; }
+#hud .bar { height: 6px; margin: 0; }
+#hud span { font-size: 12px; color: #9aa3d0; }
+
 /* ===== Кнопки зума ===== */
 .controls {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 14px;
+  bottom: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .controls button {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 1px solid #3b4680;
   background: rgba(16, 22, 52, 0.85);
   color: #eef1ff;
-  font-size: 24px;
+  font-size: 23px;
   cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
 }
-.controls button:hover { background: #26306a; }
+.controls button:hover { background: #26306a; transform: scale(1.08); }
+.controls button:active { transform: scale(0.94); }
+body:has(#panel:not([hidden])) .controls { right: 376px; }
 
-/* ===== Панель ветки ===== */
+/* ===== Панель ===== */
 #panel {
   position: fixed;
   top: 0;
@@ -125,38 +174,45 @@ html, body {
   box-sizing: border-box;
   padding: 16px 18px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(12, 17, 42, 0.96);
   border-left: 2px solid var(--color);
   color: #eef1ff;
+  animation: slide-in 0.25s ease-out;
 }
 #panel[hidden] { display: none; }
-/* пока панель открыта, кнопки зума переезжают левее, чтобы не прятаться под ней */
-body:has(#panel:not([hidden])) .controls { right: 376px; }
-.panel-header { display: flex; justify-content: space-between; align-items: center; }
-#panel h2 { margin: 0; color: var(--color); }
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
+.panel-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.header-buttons { display: flex; gap: 6px; }
+#panel h2 { margin: 0; color: var(--color); overflow-wrap: anywhere; }
 #panel h3 { margin: 22px 0 8px; font-size: 15px; }
-.muted { color: #9aa3d0; font-size: 13px; }
+.muted { color: #9aa3d0; font-size: 13px; font-weight: 400; }
 .bar { height: 10px; margin-top: 12px; border-radius: 5px; background: #222a55; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--color); transition: width 0.4s; }
 .skills { padding-left: 0; list-style: none; }
-.skills li { display: flex; gap: 8px; align-items: center; min-height: 36px; }
-.skills label { display: flex; gap: 10px; align-items: center; width: 100%; cursor: pointer; }
-.skills input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color); }
+.skills li { display: flex; gap: 6px; align-items: center; min-height: 44px; margin-bottom: 2px; }
+.skills label { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 0 8px; border-radius: 10px; cursor: pointer; }
+.skills .next label { background: rgba(255, 255, 255, 0.07); }
+.skills label:hover { background: rgba(255, 255, 255, 0.1); }
+.skills input[type="checkbox"] { width: 24px; height: 24px; flex: 0 0 auto; accent-color: var(--color); }
 .skills .locked { opacity: 0.45; }
 .skills .done span { color: var(--color); }
-#panel input:not([type="checkbox"]) {
+#panel input:not([type="checkbox"]):not([type="color"]) {
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid #3b4680;
   background: #090d22;
   color: inherit;
   font: inherit;
+  font-size: 16px;               /* меньше 16px — и айфон сам приближает страницу */
 }
+#panel input[type="color"] { width: 46px; flex: 0 0 auto; padding: 2px; border: 1px solid #3b4680; border-radius: 8px; background: #090d22; }
 #panel button {
+  min-height: 40px;
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid #3b4680;
@@ -166,20 +222,20 @@ body:has(#panel:not([hidden])) .controls { right: 376px; }
   cursor: pointer;
 }
 #panel button:hover { border-color: var(--color); }
-#panel button.icon { padding: 4px 10px; }
+#panel button:active { transform: scale(0.97); }
+#panel button:disabled { opacity: 0.3; cursor: default; }
+#panel button.icon { min-width: 38px; padding: 4px 8px; }
 #panel button.wide { width: 100%; margin-top: 10px; }
+#panel button.primary { min-height: 50px; background: var(--color); border-color: var(--color); color: #05071a; font-weight: 700; }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 #panel .row button { flex: 1; }
 #panel form.row button { flex: 0 0 auto; }
 .log { list-style: none; padding: 0; font-size: 13px; }
 .log li { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .log span { overflow-wrap: anywhere; }
-
-/* Телефон: панель выезжает снизу и занимает чуть больше половины экрана */
-@media (max-width: 700px) {
-  #panel { top: auto; left: 0; width: 100%; height: 62%; border-left: none; border-top: 2px solid var(--color); }
-  body:has(#panel:not([hidden])) .controls { display: none; }
-}
+.branch-list { list-style: none; padding: 0; }
+.branch-list li { margin-bottom: 6px; }
+#panel .branch-list button { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 
 /* ===== Вспышка звезды ===== */
 .flash { pointer-events: none; }
@@ -261,8 +317,18 @@ body:has(#panel:not([hidden])) .controls { right: 376px; }
 .achievements li.got { opacity: 1; }
 .badge { font-size: 28px; width: 38px; text-align: center; }
 
+/* ===== Телефон: панель выезжает снизу, кнопки в ряд ===== */
+@media (max-width: 700px) {
+  #panel { top: auto; left: 0; width: 100%; height: 58%; border-left: none; border-top: 2px solid var(--color); border-radius: 18px 18px 0 0; animation-name: slide-up; }
+  .controls { flex-direction: row; left: 0; right: 0; justify-content: center; pointer-events: none; }
+  .controls button { pointer-events: auto; }
+  #toasts { top: 96px; }          /* ниже счётчика персонажа */
+  body:has(#panel:not([hidden])) .controls { display: none; }
+}
+@keyframes slide-up { from { transform: translateY(60px); opacity: 0; } }
+
 /* Если в системе выключены анимации — уважаем это */
 @media (prefers-reduced-motion: reduce) {
-  .dust, .me-glow, .toast { animation: none; }
-  .flash, .comet { display: none; }
+  .dust.blink, .me-glow, .skill.next .halo, .nebula, .toast, #panel { animation: none; }
+  .flash, .comet, .shooting { display: none; }
 }

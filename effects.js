@@ -3,13 +3,13 @@
 // ----- Звуки -----
 // Файлов со звуками нет: браузер сам "играет ноты", как маленький синтезатор.
 const SOUND_KEY = "sozvezdie-muted";
-let muted = false;
-try { muted = localStorage.getItem(SOUND_KEY) === "1"; } catch {}
+let soundOff = false;
+try { soundOff = localStorage.getItem(SOUND_KEY) === "1"; } catch {}
 let audio = null;
 
 // Играем ноты по очереди. notes — частоты в герцах, gap — пауза между нотами в секундах
 function playNotes(notes, gap, wave = "sine") {
-  if (muted) return;
+  if (soundOff) return;
   try {
     audio = audio || new AudioContext();
     audio.resume();
@@ -36,19 +36,19 @@ const soundLevel = () => playNotes([523, 659, 784, 1047], 0.12, "triangle");
 const soundAchievement = () => playNotes([784, 1175, 1568], 0.14);
 
 function toggleSound() {
-  muted = !muted;
-  try { localStorage.setItem(SOUND_KEY, muted ? "1" : "0"); } catch {}
+  soundOff = !soundOff;
+  try { localStorage.setItem(SOUND_KEY, soundOff ? "1" : "0"); } catch {}
   showSoundButton();
   soundStar();          // если звук включили — сразу слышно
 }
 
 function showSoundButton() {
-  document.getElementById("sound").textContent = muted ? "🔇" : "🔊";
+  document.getElementById("sound").textContent = soundOff ? "🔇" : "🔊";
 }
 
 // ----- Вспышка на открытой звезде -----
 function flashStar(skillId) {
-  const dot = world.querySelector(`[data-skill="${skillId}"] .dot`);
+  const dot = world.querySelector(`[data-skill="${CSS.escape(skillId)}"] .dot`);
   if (!dot) return;
   const cx = dot.getAttribute("cx");
   const cy = dot.getAttribute("cy");
@@ -88,8 +88,16 @@ function toast(icon, title, text, color = "#ffd966") {
 // ----- Что праздновать после действия -----
 const allLevels = () => Object.fromEntries(BRANCHES.map(b => [b.id, branchLevel(b.id)]));
 let knownLevels = allLevels();
+let knownPlayerLevel = playerLevel();
 
 function celebrate() {
+  // Новый уровень всего персонажа
+  if (playerLevel() > knownPlayerLevel) {
+    launchComet("#ffd966");
+    toast("🌟", `Уровень персонажа: ${playerLevel()}`, MY_NAME);
+  }
+  knownPlayerLevel = playerLevel();
+
   // Новый уровень? Запускаем комету
   const levels = allLevels();
   for (const branch of BRANCHES) {
