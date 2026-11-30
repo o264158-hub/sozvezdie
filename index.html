@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <!-- Кодировка, чтобы русские буквы не превратились в кракозябры -->
+  <meta charset="UTF-8">
+  <!-- Настройка для телефона: ширина страницы = ширина экрана -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Созвездие</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- SVG — это "холст", на котором рисуются звёзды и линии -->
+  <svg id="sky" aria-label="Дерево навыков">
+    <!-- Далёкие звёздочки на фоне (не двигаются) -->
+    <g id="background"></g>
+    <!-- Весь наш мир: его мы двигаем и увеличиваем как карту -->
+    <g id="world"></g>
+  </svg>
+
+  <!-- Кнопки управления в углу -->
+  <div class="controls">
+    <button id="zoom-in" title="Приблизить">+</button>
+    <button id="zoom-out" title="Отдалить">−</button>
+    <button id="reset" title="Показать всё дерево">⌂</button>
+    <button id="trophies" title="Достижения">🏆</button>
+    <button id="sound" title="Звук вкл/выкл">🔊</button>
+  </div>
+
+  <!-- Сюда всплывают сообщения о достижениях и уровнях -->
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Панель ветки: появляется по нажатию на ветку, заполняется из panel.js -->
+  <aside id="panel" hidden></aside>
+
+  <!-- Порядок важен: сначала данные, потом код, который их использует -->
+  <script src="data.js"></script>
+  <script src="state.js"></script>
+  <script src="achievements.js"></script>
+  <script src="app.js"></script>
+  <script src="effects.js"></script>
+  <script src="panel.js"></script>
+  <script src="backup.js"></script>
+</body>
+</html>

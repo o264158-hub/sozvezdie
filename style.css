@@ -1,0 +1,268 @@
+/* ===== Общие настройки страницы ===== */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;              /* без полос прокрутки */
+  font-family: "Segoe UI", system-ui, sans-serif;
+  /* тёмный космос: чуть светлее в центре, почти чёрный по краям */
+  background: radial-gradient(circle at 50% 50%, #17204a 0%, #090d22 45%, #03040c 100%);
+}
+
+/* ===== Холст на весь экран ===== */
+#sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;            /* чтобы телефон не листал страницу вместо карты */
+  user-select: none;             /* чтобы при перетаскивании не выделялся текст */
+}
+#sky.dragging { cursor: grabbing; }
+
+/* ===== Фоновые звёздочки мерцают ===== */
+.dust { fill: #cfd8ff; animation: twinkle 5s ease-in-out infinite; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50%      { opacity: 0.7; }
+}
+
+/* ===== Ветки и звёзды (цвет ветки приходит из переменной --color) ===== */
+.branch-line {
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  filter: drop-shadow(0 0 6px var(--color));   /* свечение */
+}
+.lit-line {                      /* созвездие из открытых навыков */
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px var(--color));
+}
+.branch { cursor: pointer; }
+.hit { fill: transparent; }
+.skill .dot { fill: #0b1028; stroke: var(--color); stroke-width: 2; }
+.skill.locked .dot { opacity: 0.55; }
+.skill.next .dot { stroke-width: 4; filter: drop-shadow(0 0 8px var(--color)); }
+.skill.done .dot { fill: var(--color); filter: drop-shadow(0 0 12px var(--color)); }
+.check { fill: none; stroke: #05071a; stroke-width: 3; stroke-linecap: round; }
+.skill-label {
+  display: none;                 /* показываются только вблизи (класс near) */
+  fill: #dfe4ff;
+  font-size: 15px;
+  paint-order: stroke;
+  stroke: #05071a;
+  stroke-width: 4px;
+}
+#sky.near .skill-label { display: block; }
+.skill.locked .skill-label { opacity: 0.6; }
+.branch-level { fill: var(--color); font-size: 22px; text-anchor: middle; }
+.branch-star {                   /* большая звезда на конце ветки */
+  fill: var(--color);
+  filter: drop-shadow(0 0 14px var(--color));
+}
+.branch-label {
+  fill: #eef1ff;
+  font-size: 30px;
+  font-weight: 600;
+  text-anchor: middle;
+  /* тёмная обводка, чтобы буквы читались поверх линий */
+  paint-order: stroke;
+  stroke: #05071a;
+  stroke-width: 6px;
+}
+
+/* ===== Центральная звезда — это ты ===== */
+.me-glow { animation: pulse 4s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+.me-star { fill: #fff3c4; filter: drop-shadow(0 0 24px #ffd966); }
+.me-label {
+  fill: #fff3c4;
+  font-size: 36px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #05071a;
+  stroke-width: 7px;
+}
+
+/* ===== Кнопки зума ===== */
+.controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.controls button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #3b4680;
+  background: rgba(16, 22, 52, 0.85);
+  color: #eef1ff;
+  font-size: 24px;
+  cursor: pointer;
+}
+.controls button:hover { background: #26306a; }
+
+/* ===== Панель ветки ===== */
+#panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 100%);
+  box-sizing: border-box;
+  padding: 16px 18px 24px;
+  overflow-y: auto;
+  background: rgba(12, 17, 42, 0.96);
+  border-left: 2px solid var(--color);
+  color: #eef1ff;
+}
+#panel[hidden] { display: none; }
+/* пока панель открыта, кнопки зума переезжают левее, чтобы не прятаться под ней */
+body:has(#panel:not([hidden])) .controls { right: 376px; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; }
+#panel h2 { margin: 0; color: var(--color); }
+#panel h3 { margin: 22px 0 8px; font-size: 15px; }
+.muted { color: #9aa3d0; font-size: 13px; }
+.bar { height: 10px; margin-top: 12px; border-radius: 5px; background: #222a55; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--color); transition: width 0.4s; }
+.skills { padding-left: 0; list-style: none; }
+.skills li { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.skills label { display: flex; gap: 10px; align-items: center; width: 100%; cursor: pointer; }
+.skills input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color); }
+.skills .locked { opacity: 0.45; }
+.skills .done span { color: var(--color); }
+#panel input:not([type="checkbox"]) {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #3b4680;
+  background: #090d22;
+  color: inherit;
+  font: inherit;
+}
+#panel button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #3b4680;
+  background: #1a2250;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#panel button:hover { border-color: var(--color); }
+#panel button.icon { padding: 4px 10px; }
+#panel button.wide { width: 100%; margin-top: 10px; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+#panel .row button { flex: 1; }
+#panel form.row button { flex: 0 0 auto; }
+.log { list-style: none; padding: 0; font-size: 13px; }
+.log li { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.log span { overflow-wrap: anywhere; }
+
+/* Телефон: панель выезжает снизу и занимает чуть больше половины экрана */
+@media (max-width: 700px) {
+  #panel { top: auto; left: 0; width: 100%; height: 62%; border-left: none; border-top: 2px solid var(--color); }
+  body:has(#panel:not([hidden])) .controls { display: none; }
+}
+
+/* ===== Вспышка звезды ===== */
+.flash { pointer-events: none; }
+.flash circle {
+  transform-box: fill-box;          /* растим кольцо из его собственного центра */
+  transform-origin: center;
+}
+.flash-core { fill: #fff; filter: drop-shadow(0 0 20px var(--color)); animation: core 0.8s ease-out forwards; }
+.flash-ring { fill: none; stroke: var(--color); stroke-width: 3; animation: ring 1.1s ease-out forwards; }
+.flash-ring.late { animation-delay: 0.2s; opacity: 0; }
+@keyframes core { from { transform: scale(2.2); opacity: 1; } to { transform: scale(0.3); opacity: 0; } }
+@keyframes ring { from { transform: scale(0.6); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+
+/* ===== Комета: яркая "голова" и тающий хвост ===== */
+.comet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 240px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, var(--color), #fff);
+  box-shadow: 0 0 18px var(--color);
+  pointer-events: none;            /* комета не мешает нажимать */
+  animation: fly 2s ease-in forwards;
+}
+.comet::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 24px 8px var(--color);
+}
+@keyframes fly {
+  from { transform: translate(-260px, 5vh) rotate(20deg); }
+  to   { transform: translate(105vw, 75vh) rotate(20deg); }
+}
+
+/* ===== Всплывающие сообщения ===== */
+#toasts {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(330px, 90%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border: 1px solid var(--color);
+  border-radius: 12px;
+  background: rgba(12, 17, 42, 0.96);
+  color: #eef1ff;
+  box-shadow: 0 0 18px var(--color);
+  animation: pop 4.5s forwards;
+}
+.toast span { font-size: 13px; color: #b9c1ea; }
+@keyframes pop {
+  0%   { opacity: 0; transform: translateY(-20px); }
+  8%   { opacity: 1; transform: translateY(0); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Список достижений ===== */
+.achievements { list-style: none; padding: 0; }
+.achievements li { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; opacity: 0.5; }
+.achievements li.got { opacity: 1; }
+.badge { font-size: 28px; width: 38px; text-align: center; }
+
+/* Если в системе выключены анимации — уважаем это */
+@media (prefers-reduced-motion: reduce) {
+  .dust, .me-glow, .toast { animation: none; }
+  .flash, .comet { display: none; }
+}
