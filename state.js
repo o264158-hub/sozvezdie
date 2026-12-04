@@ -37,6 +37,10 @@ function loadState() {
   return result;
 }
 
+// Запоминаем стартовое дерево из data.js (нужно облаку, чтобы узнать "чистый" браузер)
+const START_PLAN = BRANCHES.map(b => ({ ...b }));
+let onSaved = () => {};            // sync.js подставит сюда отправку в облако
+
 const state = loadState();
 // BRANCHES из data.js заменяем на ветки из сохранения (это один и тот же список)
 BRANCHES.splice(0, BRANCHES.length, ...state.branches);
@@ -49,6 +53,7 @@ function saveState() {
   } catch (error) {
     alert("Браузер не дал сохранить прогресс. Возможно, включён режим инкогнито.");
   }
+  onSaved();
 }
 
 // ===== Подсчёты =====

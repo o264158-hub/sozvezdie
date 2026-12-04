@@ -132,6 +132,7 @@ function renderProfile() {
     muted(`Всего ${totalXp()} опыта · за 7 дней +${weekXp()} · звёзд открыто ${opened} · лучшая серия ${bestStreak()} дн.`),
     el("h3", { textContent: "Ветки" }), branches,
     el("h3", { textContent: "Новая ветка" }), form,
+    accountBlock(),         // вход и синхронизация (sync.js)
     backupBlock(),
   );
 }
